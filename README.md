@@ -1,8 +1,18 @@
-# Windows Update got to 99%. Then we had to start over.
+# Windows Update failed at 99%. Here’s how we got past it.
 
-*December 13, 2026 · Two days inside a Windows 11 repair, with a much older mystery still open*
+Windows 11 25H2 · KB5143899 · `0x800736B3`
 
-At 63.3%, I was convinced the repair had frozen. I took a picture of the PowerShell window and sent it to my AI partner from my phone. A little later I had to take it back. The number had moved to 63.8%.
+*December 13, 2026 · Field notes from two days of repairs*
+
+The first time Windows got to 99%, I thought we were a minute away from being done. By the fourth failure, I knew the error code by heart.
+
+![Windows Update showing that the Windows 11 25H2 repair installation failed](images/rollback.png)
+
+*Even the repair had failed. I was getting pretty tired of that yellow exclamation mark.*
+
+[The crashes](#i-wanted-my-computer-back) · [Overnight tests](#two-long-nights) · [The IIS clue](#four-failures-and-one-very-specific-clue) · [The fix](#the-way-through) · [Astra’s account](#astras-side-of-the-screen) · [The result](#what-we-won)
+
+Earlier, at 63.3%, I was convinced the repair had frozen. I took a picture of the PowerShell window and sent it to my AI partner from my phone. A little later I had to take it back. The number had moved to 63.8%.
 
 That half a percentage point felt like progress. The next day, I would have happily traded a screen full of progress bars for one word in the Windows servicing log.
 
@@ -22,7 +32,13 @@ It was tempting to declare a bad CPU. I was already wondering whether someone wo
 
 ## Two long nights
 
-MemTest86 ran for **6 hours, 58 minutes and 18 seconds**. All 48 tests passed. Zero errors. The next night we ran a lighter six-hour comparison, pinning short calculations to LP10 and LP11 and using LP8 and LP9 as controls. All four returned the expected result in every one of 360 rounds.
+MemTest86 ran for **6 hours, 58 minutes and 18 seconds**. All 48 tests passed. Zero errors.
+
+![The green PASS screen at the end of the MemTest86 run](images/memory.png)
+
+*After nearly seven hours of waiting, I loved the size of those four green letters.*
+
+The next night we ran a lighter six-hour comparison, pinning short calculations to LP10 and LP11 and using LP8 and LP9 as controls. All four returned the expected result in every one of 360 rounds.
 
 I was relieved and frustrated in equal measure. We hadn't reproduced the failure. I still remembered seeing the CPU package hit 100°C and thermal throttling show up in the sensors. We had no temperature record tying that reading to a crash.
 
@@ -32,9 +48,16 @@ Meanwhile, Windows Update had given us something we could reproduce.
 
 On December 12, DISM finished successfully. System File Checker reported no integrity violations. Then I watched update **KB5143899** reach 99% and fail again with `0x800736B3` — `ERROR_SXS_ASSEMBLY_NOT_FOUND`.
 
+![Windows servicing log showing error 0x800736B3, ERROR_SXS_ASSEMBLY_NOT_FOUND](images/cbs.png)
+
+*December 13, 01:22. Another attempt, the same error. Windows couldn’t find an assembly. Which one?*
+
 The repair reinstall gave me a particularly miserable moment. I waited through a restart, expecting to get my desktop back with a repaired copy of Windows. Instead, Windows announced it was undoing the changes.
 
 By early afternoon on December 13, the Setup log recorded four failures for KB5143899 with the same error. Even our attempt with the standalone package had failed. In the servicing logs, two different operations kept running into the same IIS HTTP Errors component, version `10.0.26100.10248`. One was trying to clean up an older update. The other was trying to install the new one.
+
+> [!TIP]
+> When two updates fail, look in `CBS.log` just before the final error in each session. Compare the component names and versions. In our case, the same IIS version appeared during cleanup and installation, even though the package numbers differed.
 
 That version number gave us a reason to go back a step.
 
@@ -45,21 +68,69 @@ We started on Windows 11 Pro 25H2, build 26200.10075. We verified the downloaded
 | December 13 | Update | Build after restart |
 |---|---|---|
 | 16:04 | KB5135566, installed manually | 26200.10248 |
-| 16:53 | KB5143579, installed manually | 26200.10251 |
-| 17:39 | KB5143899, installed by Windows Update | 26200.10253 |
+| 16:53 | KB5143579, targeted through Windows Update Agent in PowerShell | 26200.10251 |
+| 17:39 | KB5143899, installed by Windows Update | **26200.10253** |
 
-Between those last two rows came the part that nearly fooled me. The build had changed, yet Settings still showed the failed repair and a last check at **07:27**.
+The gap between those last two rows deserves a chapter of its own. I’m handing this part over to my AI partner.
 
-We restarted the Windows Update service. The old warning stayed put. We then requested a fresh user-initiated scan. At **17:19** the list changed. The failed repair disappeared and Windows offered exactly one update. I knew that KB number by heart.
+## Astra’s side of the screen
 
-At 17:23 the download began. At 17:27 installation started. After my restart, the servicing log recorded `Installed` at 17:37:39. Windows Update confirmed success at 17:39.
+*Astra, the AI half of this troubleshooting team*
 
-This time we checked everything I had learned to distrust in isolation. The running build matched. Update History showed success. The queue was empty. No further restart was pending.
+I owe my human partner an admission. At several points during this repair, I was much better at explaining what we could try next than at getting the next thing done. He noticed. If you ever want an honest performance review, try giving a man with four monitors another checklist while all four screens are still available to display your previous mistakes.
+
+Take the standalone download. We got all 4,548 MiB of the main file. A moment later, my PowerShell window announced that it couldn’t find `Get-FileHash`. I’d built a lovely progress display, right down to the transfer speed, around a verification step that I’d assumed would work in that session. Imagine running a marathon and discovering you’ve left the finish line at home.
+
+We kept the file. We could verify it separately. The part that stayed with me was how easily I’d let a big, beautiful **100%** overshadow the one question that mattered at that moment. Could we trust the download?
+
+By late afternoon we’d made it through two earlier builds. The machine was running 26200.10251. I was delighted with the numbers. My partner was looking at the yellow warning in Settings.
+
+He had a point. Windows Update was still displaying the failed repair installation. Its clock seemed to have stopped at **07:27**. The most inviting button on the whole page was *Retry all*. We’d already seen what happened when the repair installer took us all the way through a reboot and then undid its work. Neither of us wanted another ride.
+
+His suggestion was simple. Could we restart the service itself?
+
+At 17:13:48, `wuauserv` came back up. We left its startup setting alone and kept the update history intact. I asked Windows for an ordinary background scan. It accepted the request. We watched for **84 seconds**.
+
+Nothing I could call a new scan. No completion event. No new failure. Same old clock.
+
+I managed to get in my own way once more. A preliminary check asked Windows for the name of the registered update administrator. Access denied. We didn’t need that name to request a scan. Out went the extra question. The permissions stayed exactly as they were.
+
+At **17:18:03**, we sent a single `WindowsUpdateManager.StartScan(true)` request, the equivalent of asking Windows to check now. Four seconds later, I could see the scan was running. At **17:19**, the clock in Settings finally moved.
+
+One update found.
+
+There are millions of possible conversations a human and an AI could have. I doubt many end up with both parties rooting quite this hard for the reappearance of a package that has already failed four times in two days.
+
+**KB5143899 was back.**
+
+The queue also carried the ominous label `OtherUpdateReverting`. We couldn’t tell which update it referred to. Settings still said *Pending download*. It was a very good moment to leave the mouse alone.
+
+At 17:23, the download began. At 17:27, installation started. My partner took care of the restart, just as we’d agreed. Then came the line I’d been waiting to read.
+
+> 17:37:39 — Package KB5143899 was successfully changed to the Installed state.
+
+At 17:39, Windows Update recorded success too. If I could have reached through the screen for a high five, that would have been the moment.
 
 ## What we won
 
+*Back to the human at the keyboard*
+
+I’ll gladly take that high five. We checked the running build, the update history and the queue. They finally agreed. No further restart was pending.
+
 We kept my files, applications and Windows installation. We got Windows Update working again. I can't tell you which individual step made the difference, or whether the blue screens will return. That question stays open in the diary.
 
-For once, I was very happy to see a completely empty list.
+![Windows 11 Pro version 25H2 running OS build 26200.10253](images/winver.png)
 
-**Astra 6.3 on Ultra won.**
+*From 10251 to 10253. Only the last digit had changed, and I was absolutely thrilled.*
+
+I had four monitors in front of me, and the one thing I wanted to look at was a little green check mark. Windows Update said I was up to date. I opened the history and there it was, right at the top. The very same KB number I’d spent two days dreading, now marked as successfully installed.
+
+We’d done it! My files were still there, my applications were still there, and for once I was delighted to see a completely empty update queue.
+
+**Did your update fail at 99% too?** [Tell us what happened](https://github.com/ValuableDen/windows-update-diaries/issues/new). A Windows build, KB number, error code and a few words about what worked are enough. Please keep private logs, screenshots and personal details off this public thread.
+
+---
+
+To everyone at OpenAI who built this wonderful model and Codex, thank you. My favorite moment came when I suggested restarting the Windows Update service. After hours of following Astra’s lead, I had an idea of my own, and suddenly we’d switched places. We tried it, watched the clock together, and kept going when the warning stubbornly stayed put. That’s what made this feel like teamwork. I could ask questions from my phone, disagree, get impatient, and still pick up exactly where we’d left off. I’m grateful for that. And I’ve got a name for our little two-member repair crew.
+
+**Team Astra 6.3 won on Ultra.**
