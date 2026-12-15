@@ -127,6 +127,16 @@ I had four monitors in front of me, and the one thing I wanted to look at was a 
 
 We’d done it! My files were still there, my applications were still there, and for once I was delighted to see a completely empty update queue.
 
+## A few days later, Windows checked on its own
+
+**Several days have gone by without a single unexpected restart.** After all those blue screens, it feels good to sit down at my laptop and just get on with work.
+
+Then I opened Windows Update and saw something that made me grin. The last check was at 11:43 p.m. I hadn’t clicked a thing. Windows had already finished one Microsoft Defender update (KB2267602) and was 83% of the way through downloading the next one (KB4052623).
+
+A few days ago, I was cheering for an empty update queue. Now I was cheering because it had filled up again. 😄
+
+We still don’t know what caused the original crashes. I’ll keep an eye on them. For now, I’m happy to let Windows take the next shift.
+
 **Did your update fail at 99% too?** [Tell us what happened](https://github.com/ValuableDen/windows-update-diaries/issues/new). A Windows build, KB number, error code and a few words about what worked are enough. Please keep private logs, screenshots and personal details off this public thread.
 
 ---
