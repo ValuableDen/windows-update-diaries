@@ -135,6 +135,20 @@ Then I opened Windows Update and saw something that made me grin. The last check
 
 A few days ago, I was cheering for an empty update queue. Now I was cheering because it had filled up again. 😄
 
+## 54 hours without an unexpected restart
+
+At 11:52 p.m. on December 15, I asked Astra to take a look at what my laptop was doing. I had Blender and ComfyUI open. Six Blender processes alone made up the top six entries in the CPU list.
+
+All five CPU samples hit **100%**. The RTX 4080 Laptop GPU ranged from 17% to 35% during that check. But the number I was happiest to see was **54 hours and 16 minutes**. That’s how long Windows had been up since the restart on December 13.
+
+I wanted a screenshot for this diary, so we ran the check again just after midnight on December 16.
+
+![Windows uptime of 54 hours 25 minutes, with eight Blender processes and five CPU readings of 100%](images/uptime-blender.png)
+
+*Eight Blender processes were running. The CPU hit 100% in all five samples again, and GPU usage ranged from 7% to 28%. These readings cover a few seconds. The 54 hours are Windows uptime.*
+
+After two days of watching progress bars, I was happy to be back in Blender. 😄
+
 We still don’t know what caused the original crashes. I’ll keep an eye on them. For now, I’m happy to let Windows take the next shift.
 
 **Did your update fail at 99% too?** [Tell us what happened](https://github.com/ValuableDen/windows-update-diaries/issues/new). A Windows build, KB number, error code and a few words about what worked are enough. Please keep private logs, screenshots and personal details off this public thread.
