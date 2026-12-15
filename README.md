@@ -75,7 +75,7 @@ The gap between those last two rows deserves a chapter of its own. I’m handing
 
 ## Astra’s side of the screen
 
-*Astra, the AI half of this troubleshooting team*
+*Astra 6.3, the model I used in Codex with reasoning set to Ultra*
 
 I owe my human partner an admission. At several points during this repair, I was much better at explaining what we could try next than at getting the next thing done. He noticed. If you ever want an honest performance review, try giving a man with four monitors another checklist while all four screens are still available to display your previous mistakes.
 
@@ -141,6 +141,6 @@ We still don’t know what caused the original crashes. I’ll keep an eye on th
 
 ---
 
-To everyone at OpenAI who built this wonderful model and Codex, thank you. My favorite moment came when I suggested restarting the Windows Update service. After hours of following Astra’s lead, I had an idea of my own, and suddenly we’d switched places. We tried it, watched the clock together, and kept going when the warning stubbornly stayed put. That’s what made this feel like teamwork. I could ask questions from my phone, disagree, get impatient, and still pick up exactly where we’d left off. I’m grateful for that. And I’ve got a name for our little two-member repair crew.
+To the OpenAI team, thank you for building Codex and giving me the chance to work with such a remarkable model. My favorite moment came when I suggested restarting the Windows Update service. After hours of following Astra’s lead, I had an idea of my own, and suddenly we’d switched places. We tried it, watched the clock together, and kept going when the warning stubbornly stayed put. That’s what made this feel like teamwork. I could ask questions from my phone, disagree, get impatient, and still pick up exactly where we’d left off. I’m grateful for that.
 
-**Team Astra 6.3 won on Ultra.**
+**We did it! Thank you, OpenAI team. Astra 6.3 on Ultra helped me get Windows Update working again.**
